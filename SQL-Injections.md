@@ -141,6 +141,37 @@ By injecting `' UNION SELECT NULL, NULL, NULL--` we still see the page and get s
 
 However by adding one more NULL to the query `' UNION SELECT NULL, NULL, NULL, NULL--` we get an error, indicating that the table does not have 4 columns and has exactly 3 columns.
 
+# Lab 4 - SQL injection UNION attack, finding a column containing text
+
+A SQL injection UNION attack enables you to retrieve the results from an injected query. The interesting data that you want to retrieve is normally in string form. This means you need to find one or more columns in the original query results whose data type is, or is compatible with, string data.
+
+After you determine the number of required columns, you can probe each column to test whether it can hold string data. You can submit a series of UNION SELECT payloads that place a string value into each column in turn. For example, if the query returns four columns, you would submit:
+
+' UNION SELECT 'a',NULL,NULL,NULL--
+' UNION SELECT NULL,'a',NULL,NULL--
+' UNION SELECT NULL,NULL,'a',NULL--
+' UNION SELECT NULL,NULL,NULL,'a'--
+If the column data type is not compatible with string data, the injected query will cause a database error, such as:
+
+Conversion failed when converting the varchar value 'a' to data type int.
+If an error does not occur, and the application's response contains some additional content including the injected string value, then the relevant column is suitable for retrieving string data.
+
+We can expand on the previous attack and not only determine the number of columns, but to also check for the data type of a given column. First we need to find out the exact number of columns by leveraging the attack from lab 3:
+
+<img width="1680" height="812" alt="image" src="https://github.com/user-attachments/assets/0307c911-4471-4be6-971a-8ef3781919b1" />
+
+After a few trials and errors we can determine that the table has 3 columns in total because it returns a page without and error. Afterwards we would determine which column has a text data type by modifying our UNION query attack.
+
+<img width="1511" height="831" alt="image" src="https://github.com/user-attachments/assets/24fcb4c9-5308-4c60-bde2-d863518278fb" />
+
+After some testing we determine that the second column is of type text because it does not return a general error page. Note that the **3UbBqm** string with which I test has been given to me randomly by the lab to verify that I succesfully executed the attack.
+
+
+
+
+
+
+
 
 
 
