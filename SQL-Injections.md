@@ -40,6 +40,28 @@ The modified query returns all items where either the category is Gifts, or 1 is
 
 <img width="416" height="848" alt="image" src="https://github.com/user-attachments/assets/b4376833-7254-425e-a33c-b0af67d71eb8" />
 
+# Lab 2 - SQL injection vulnerability allowing login bypass
+
+Imagine an application that lets users log in with a username and password. If a user submits the username `joe` and the password `password123`, the application checks the credentials by performing the following SQL query:
+
+`SELECT * FROM users WHERE username = 'joe' AND password = 'password123'`
+
+If the query returns the details of a user, then the login is successful. Otherwise, it is rejected.
+
+In this case, an attacker can log in as any user without the need for a password, bypassing this insecure authentication. They can do this using the SQL comment sequence -- to remove the password check from the WHERE clause of the query. For example, submitting the username administrator'-- and a blank password results in the following query:
+
+`SELECT * FROM users WHERE username = 'administrator'--' AND password = ''`
+
+This query returns the user whose username is administrator and successfully logs the attacker in as that user because we omit the password check part of the query by effectively commenting it with the dashes --.
+
+Let's review this example from PortSwigger lab. We are at the login page of our simple application. It has a login form vulnerable to SQL injections where we will bypass the authentication by inputting `administrator'--` for username. Here the dashes will omit the password check from the query and we can login without actually knowing the password. In the password input field we can type whatever we like so as not to trigger any validations for required field.
+
+<img width="1492" height="730" alt="image" src="https://github.com/user-attachments/assets/9b8cd514-c4c0-497f-be32-8da8d6e13337" />
+
+And as we can see we have succesfully logged in as the administrator user:
+
+<img width="1471" height="717" alt="image" src="https://github.com/user-attachments/assets/b6c2faa0-fa7e-478a-91b1-30b521d7b235" />
+
 # Lab 3 - SQL injection UNION and ORDER BY attack, determining the number of columns returned by the query
 
 When an application is vulnerable to SQL injection, and the results of the query are returned within the application's responses, we can use the UNION keyword to retrieve data from other tables within the database. This is commonly known as a SQL injection UNION attack.
@@ -118,6 +140,7 @@ By injecting `' UNION SELECT NULL, NULL, NULL--` we still see the page and get s
 <img width="1565" height="481" alt="image" src="https://github.com/user-attachments/assets/4d0bedc5-f7b9-4d0a-afa5-4825e69325e4" />
 
 However by adding one more NULL to the query `' UNION SELECT NULL, NULL, NULL, NULL--` we get an error, indicating that the table does not have 4 columns and has exactly 3 columns.
+
 
 
 
